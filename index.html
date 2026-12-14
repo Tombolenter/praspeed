@@ -1,0 +1,380 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090a08">
+    <meta name="description" content="Measure your internet connection with Praspeed. Accurate download, upload, ping and jitter measurements.">
+    <title>Praspeed — Internet Speed Test</title>
+    <script>
+        const [navigation] = performance.getEntriesByType("navigation");
+
+        if (navigation && navigation.type === "reload") {
+            history.scrollRestoration = "manual";
+            window.addEventListener("load", () => {
+                const root = document.documentElement;
+                const scrollBehavior = root.style.scrollBehavior;
+                root.style.scrollBehavior = "auto";
+                window.scrollTo(0, 0);
+                root.style.scrollBehavior = scrollBehavior;
+                setTimeout(() => {
+                    history.scrollRestoration = "auto";
+                }, 500);
+            }, { once: true });
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+<div class="ambient ambient-one"></div>
+<div class="ambient ambient-two"></div>
+
+<header class="navbar">
+    <a href="#" class="brand">
+        <span>pra<span class="brand-light">speed</span></span>
+    </a>
+
+    <nav class="nav-links">
+        <a href="#test" class="nav-link active">Praspeed</a>
+        <a href="#results" class="nav-link">Results</a>
+        <a href="#about" class="nav-link">About</a>
+    </nav>
+
+    <div class="nav-right">
+        <button class="icon-button" id="historyButton" aria-label="View history">
+            <i data-lucide="history"></i>
+        </button>
+    </div>
+</header>
+
+<main>
+    <section class="hero" id="test">
+        <div class="hero-content">
+            <div class="eyebrow">
+                <span class="eyebrow-line"></span>
+                INTERNET PERFORMANCE
+            </div>
+
+            <h1>Know your<br><span>connection.</span></h1>
+
+            <p class="hero-description">
+                A clearer picture of your internet performance.
+                Test your connection in seconds.
+            </p>
+
+            <div class="hero-meta">
+                <div class="meta-item">
+                    <i data-lucide="shield-check"></i>
+                    <span>Real-time measurement</span>
+                </div>
+                <div class="meta-item">
+                    <i data-lucide="zap"></i>
+                    <span>Powered by Cloudflare</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-panel">
+            <div class="panel-top">
+                <div>
+                    <span class="panel-label">YOUR INTERNET SPEED</span>
+                    <div class="panel-subtitle" id="testStatus">Ready when you are</div>
+                </div>
+                <div class="live-indicator">
+                    <span class="live-dot"></span>
+                    LIVE
+                </div>
+            </div>
+
+            <div class="test-options">
+                <label class="test-option">
+                    <span>TEST DURATION</span>
+                    <select id="testDuration" aria-label="Test duration">
+                        <option value="10" selected>10 seconds</option>
+                        <option value="20">20 seconds</option>
+                        <option value="30">30 seconds</option>
+                        <option value="40">40 seconds</option>
+                        <option value="50">50 seconds</option>
+                        <option value="60">60 seconds</option>
+                    </select>
+                </label>
+                <label class="test-option">
+                    <span>SPEED UNIT</span>
+                    <select id="speedUnit" aria-label="Speed unit">
+                        <option value="Mbps" selected>Mbps</option>
+                        <option value="MB/sec">MB/sec</option>
+                        <option value="GB/sec">GB/sec</option>
+                        <option value="KB/sec">KB/sec</option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="speedometer">
+                <svg class="gauge-svg" viewBox="0 0 300 190">
+                    <defs>
+                        <linearGradient id="gaugeGradient" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#9be53d"/>
+                            <stop offset="55%" stop-color="#77cb19"/>
+                            <stop offset="100%" stop-color="#398d27"/>
+                        </linearGradient>
+                    </defs>
+                    <path class="gauge-track" d="M 30 160 A 120 120 0 0 1 270 160"/>
+                    <path class="gauge-progress" id="gaugeProgress" d="M 30 160 A 120 120 0 0 1 270 160"/>
+                </svg>
+
+                <div class="gauge-content">
+                    <div class="gauge-label" id="gaugeLabel">DOWNLOAD</div>
+                    <div class="speed-value" id="speedValue">0.00</div>
+                    <div class="speed-unit" id="speedUnitLabel">Mbps</div>
+                    <div class="gauge-phase" id="gaugePhase">
+                        <span class="phase-dot"></span>
+                        READY TO TEST
+                    </div>
+                </div>
+            </div>
+
+            <div class="test-metrics">
+                <div class="metric">
+                    <div class="metric-heading">
+                        <span class="metric-icon download-icon">
+                            <i data-lucide="arrow-down"></i>
+                        </span>
+                        <span>Download</span>
+                    </div>
+                    <div class="metric-value">
+                        <strong id="downloadValue">—</strong>
+                        <span class="metric-unit" id="downloadUnitLabel">Mbps</span>
+                    </div>
+                </div>
+
+                <div class="metric-divider"></div>
+
+                <div class="metric">
+                    <div class="metric-heading">
+                        <span class="metric-icon upload-icon">
+                            <i data-lucide="arrow-up"></i>
+                        </span>
+                        <span>Upload</span>
+                    </div>
+                    <div class="metric-value">
+                        <strong id="uploadValue">—</strong>
+                        <span class="metric-unit" id="uploadUnitLabel">Mbps</span>
+                    </div>
+                </div>
+
+                <div class="metric-divider"></div>
+
+                <div class="metric">
+                    <div class="metric-heading">
+                        <span class="metric-icon ping-icon">
+                            <i data-lucide="activity"></i>
+                        </span>
+                        <span>Ping</span>
+                    </div>
+                    <div class="metric-value">
+                        <strong id="pingValue">—</strong>
+                        <span>ms</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="test-progress">
+                <div class="progress-track">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-info">
+                    <span id="progressText">Waiting to start</span>
+                    <span id="progressPercent">0%</span>
+                </div>
+            </div>
+
+            <button class="start-button" id="startButton">
+                <i data-lucide="play" id="startIcon"></i>
+                <span id="startText">START SPEED TEST</span>
+                <i data-lucide="arrow-up-right" class="button-arrow"></i>
+            </button>
+
+            <div class="panel-footer">
+                <div class="server-info">
+                    <i data-lucide="server"></i>
+                    <span id="serverName">Cloudflare · Auto server</span>
+                </div>
+                <span class="secure-label">
+                    <i data-lucide="lock"></i>
+                    Secure connection
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <section class="analytics-section">
+        <div class="section-heading">
+            <div>
+                <div class="eyebrow">
+                    <span class="eyebrow-line"></span>
+                    NETWORK ANALYTICS
+                </div>
+                <h2>Performance <span>overview.</span></h2>
+            </div>
+            <div class="chart-legend">
+                <span><i class="legend-dot download-dot"></i> Download</span>
+                <span><i class="legend-dot upload-dot"></i> Upload</span>
+            </div>
+        </div>
+
+        <div class="analytics-grid">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div>
+                        <h3>Speed activity</h3>
+                        <p>Real-time network throughput</p>
+                    </div>
+                    <span class="chart-badge" id="chartStatus">IDLE</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="speedChart"></canvas>
+                    <div class="chart-empty" id="chartEmpty">
+                        <i data-lucide="chart-no-axes-combined"></i>
+                        <span>Your speed activity will appear here</span>
+                    </div>
+                </div>
+                <div class="chart-footer">
+                    <span>DOWNLOAD & UPLOAD</span>
+                    <span id="chartUnitLabel">Mbps</span>
+                </div>
+            </div>
+
+            <div class="quality-card">
+                <div class="chart-header">
+                    <div>
+                        <h3>Connection quality</h3>
+                        <p>Network responsiveness</p>
+                    </div>
+                    <div class="quality-icon">
+                        <i data-lucide="gauge"></i>
+                    </div>
+                </div>
+
+                <div class="quality-metric">
+                    <div class="quality-label">
+                        <span>Jitter</span>
+                        <span class="quality-description">Latency variation</span>
+                    </div>
+                    <div class="quality-value">
+                        <strong id="jitterValue">—</strong>
+                        <span>ms</span>
+                    </div>
+                </div>
+
+                <div class="quality-separator"></div>
+
+                <div class="quality-metric">
+                    <div class="quality-label">
+                        <span>Download latency</span>
+                        <span class="quality-description">While downloading</span>
+                    </div>
+                    <div class="quality-value">
+                        <strong id="downloadLatency">—</strong>
+                        <span>ms</span>
+                    </div>
+                </div>
+
+                <div class="quality-separator"></div>
+
+                <div class="quality-metric">
+                    <div class="quality-label">
+                        <span>Upload latency</span>
+                        <span class="quality-description">While uploading</span>
+                    </div>
+                    <div class="quality-value">
+                        <strong id="uploadLatency">—</strong>
+                        <span>ms</span>
+                    </div>
+                </div>
+
+                <div class="quality-separator"></div>
+
+                <div class="quality-metric">
+                    <div class="quality-label">
+                        <span>Network type</span>
+                        <span class="quality-description">Browser connection</span>
+                    </div>
+                    <div class="quality-value network-type">
+                        <strong id="networkType">—</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="results-section" id="results">
+        <div class="section-heading">
+            <div>
+                <div class="eyebrow">
+                    <span class="eyebrow-line"></span>
+                    YOUR TESTS
+                </div>
+                <h2>Test <span>history.</span></h2>
+            </div>
+            <button class="text-button" id="clearHistoryButton">
+                <i data-lucide="trash-2"></i>
+                Clear history
+            </button>
+        </div>
+
+        <div class="history-card">
+            <div class="history-header">
+                <span>DATE & TIME</span>
+                <span>DOWNLOAD</span>
+                <span>UPLOAD</span>
+                <span>PING</span>
+                <span>JITTER</span>
+                <span></span>
+            </div>
+            <div id="historyList">
+                <div class="history-empty">
+                    <i data-lucide="clock-3"></i>
+                    <span>No test results yet</span>
+                    <p>Your completed tests will appear here.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="about-section" id="about">
+        <div class="about-content">
+            <div class="about-icon">
+                <i data-lucide="radio-tower"></i>
+            </div>
+            <div>
+                <h3>Better insights. Better connection.</h3>
+                <p>Praspeed measures your connection to Cloudflare's global network to give you a practical view of your internet performance.</p>
+            </div>
+        </div>
+        <div class="about-right">
+            <span>BUILT FOR EVERY CONNECTION</span>
+            <i data-lucide="globe-2"></i>
+        </div>
+    </section>
+</main>
+
+<footer class="footer">
+    <a href="#" class="footer-brand">praspeed<span>.</span></a>
+    <p>Praspeed - By prasss404</p>
+    <span class="copyright">© 2026 PRASPEED</span>
+</footer>
+
+<div class="toast" id="toast">
+    <i data-lucide="check-circle-2"></i>
+    <span id="toastMessage">Done</span>
+</div>
+
+<script type="module" src="script.js"></script>
+</body>
+</html>
